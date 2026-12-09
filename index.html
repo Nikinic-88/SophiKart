@@ -467,4 +467,86 @@ root.querySelector('#kart-palette').addEventListener('change',event=>{
 }); view();resize();update();
 }catch(error){detail.textContent='3D preview could not start: '+error.message;}
 })();
+</script><style>
+main{max-width:1440px;padding:24px clamp(16px,3vw,44px) 36px}
+header{position:relative;margin-bottom:20px}
+header img{width:152px;height:auto}
+#mario-inspector{gap:14px;align-items:stretch;grid-template-columns:minmax(0,1fr) minmax(300px,32%);grid-template-areas:"stage design" "colors inspection"}
+.stage{grid-area:stage;display:flex;flex-direction:column}
+.stage-top{padding:12px 16px;gap:10px}
+.stage-top strong{margin-right:auto}
+#mario-canvas{flex:1 0 auto;height:clamp(310px,47vh,580px)!important}
+#mario-detail{min-height:0}
+.design-tools{grid-area:design}
+.inspection-tools{grid-area:inspection}
+#mario-inspector aside{padding:0;align-self:stretch}
+#mario-inspector aside details{padding:0 18px}
+#mario-inspector aside details+details{border-top:1px solid var(--line)}
+#mario-inspector summary,.simulation summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;cursor:pointer;list-style:none;font-weight:650}
+summary::-webkit-details-marker{display:none}
+#mario-inspector summary::after,.simulation summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-right:3px}
+#mario-inspector details[open]>summary::after,.simulation[open]>summary::after{transform:rotate(225deg)}
+#mario-inspector aside section{padding:0 0 16px;margin:0;border:0}
+#mario-inspector aside .viz-controls{gap:10px}
+#shell-dimensions label{font-weight:500}
+.custom-colours{grid-area:colors;border:1px solid var(--line);border-radius:16px;margin:0;padding:16px 18px;background:white}
+[data-theme=dark] .custom-colours{background:#1b1e25}
+.custom-colours .viz-controls{display:grid;grid-template-columns:1fr;gap:8px}
+.custom-colours .colour-row{display:grid;grid-template-columns:65px 1fr;align-items:center}
+.custom-colours .colour-swatches{gap:5px}
+.custom-colours .colour-swatch{width:25px;height:25px;min-width:25px}
+.simulation{margin-top:14px;padding:0 18px}
+.simulation[open]{padding-bottom:16px}
+@media(max-width:820px){
+ #mario-inspector{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "design" "colors" "inspection"}
+ #mario-canvas{height:clamp(265px,44vh,430px)!important}
+ main{padding:16px 12px 24px}.stage-top{justify-content:flex-start}
+}
+@media(max-width:480px){
+ .stage-top strong{flex-basis:100%}
+ .stage-top .colour-row{margin-left:auto}
+ .custom-colours .colour-row{grid-template-columns:1fr;gap:5px}
+ .custom-colours .viz-controls{gap:12px}
+ header img{width:130px}
+}
+</style>
+<script>
+(() => {
+ const root = document.querySelector('#mario-inspector');
+ const design = root?.querySelector('aside');
+ const colors = root?.querySelector('.custom-colours');
+ if (!design || !colors) return;
+ function arrangeControls() {
+ const sections = Array.from(design.children);
+ const inspection = document.createElement('aside');
+ inspection.className = 'inspection-tools';
+ inspection.setAttribute('aria-label','Inspection controls');
+ design.className = 'design-tools';
+ root.append(colors, inspection);
+ for (const section of sections) {
+   const heading = section.querySelector('h2');
+   if (!heading) continue;
+   const label = heading.textContent;
+   const isInspection = ['Model visibility','Panel inspection'].includes(label);
+   const group = document.createElement('details');
+   group.name = isInspection ? 'inspection-options' : 'design-options';
+   group.open = ['Shell dimensions','Model visibility'].includes(label);
+   const summary = document.createElement('summary');
+   summary.textContent = label === 'Design parameters' ? 'Steering and suspension' : label;
+   heading.remove();
+   group.append(summary, section);
+   (isInspection ? inspection : design).append(group);
+ }
+ }
+ if (design.querySelector('#shell-dimensions')) {
+   arrangeControls();
+ } else {
+   const observer = new MutationObserver(() => {
+     if (design.querySelector('#shell-dimensions')) {
+       observer.disconnect();
+       arrangeControls();
+     }
+   });
+   observer.observe(design, {childList:true});
+ }})();
 </script></body></html>
